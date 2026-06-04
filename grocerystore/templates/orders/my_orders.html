@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders – FreshMart</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #22c55e; --green-dark: #16a34a; --green-light: #dcfce7;
+    --bg: #f0fdf4; --card: #ffffff; --text: #1e293b;
+    --muted: #64748b; --border: #e2e8f0;
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100vh; }
+
+  nav {
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 0 2rem; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo { font-size: 1.4rem; font-weight: 700; color: var(--green-dark); text-decoration: none; }
+  .nav-links { display: flex; align-items: center; gap: 0.5rem; }
+  .nav-links a {
+    padding: 0.45rem 1rem; border-radius: 8px; text-decoration: none;
+    font-size: 0.9rem; font-weight: 500; color: var(--muted);
+    transition: background 0.2s, color 0.2s;
+  }
+  .nav-links a:hover { background: var(--green-light); color: var(--green-dark); }
+  .nav-links a.danger { color: #ef4444; }
+  .nav-links a.danger:hover { background: #fef2f2; color: #dc2626; }
+
+  .page { max-width: 760px; margin: 2rem auto; padding: 0 1.5rem 3rem; }
+
+  .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+  .page-header h1 { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+  .order-count { background: var(--green-light); color: var(--green-dark); font-size: 0.8rem; font-weight: 700; padding: 0.3rem 0.8rem; border-radius: 20px; }
+
+  /* ORDER CARD */
+  .order-card {
+    background: var(--card); border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: box-shadow 0.2s, transform 0.2s;
+    animation: fadeUp 0.35s ease both;
+  }
+  .order-card:hover { box-shadow: 0 8px 28px rgba(0,0,0,0.09); transform: translateY(-3px); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .order-card:nth-child(1) { animation-delay: 0.05s; }
+  .order-card:nth-child(2) { animation-delay: 0.1s; }
+  .order-card:nth-child(3) { animation-delay: 0.15s; }
+  .order-card:nth-child(4) { animation-delay: 0.2s; }
+
+  .order-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 1.4rem;
+    border-bottom: 1px solid var(--border);
+    background: #fafafa;
+  }
+  .order-id { font-weight: 700; font-size: 0.95rem; color: var(--text); }
+  .order-id span { color: var(--green-dark); }
+
+  .status-badge {
+    padding: 0.28rem 0.8rem; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 600;
+    background: #fef9c3; color: #a16207;
+    border: 1px solid #fde68a;
+  }
+  .status-badge.delivered { background: var(--green-light); color: var(--green-dark); border-color: #bbf7d0; }
+
+  .order-body { padding: 1.1rem 1.4rem; display: flex; gap: 2rem; }
+  .order-field .label { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.2rem; }
+  .order-field .val { font-size: 0.95rem; font-weight: 600; color: var(--text); }
+  .order-field .val.green { color: var(--green-dark); }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center; padding: 5rem 2rem; color: var(--muted);
+  }
+  .empty .icon { font-size: 4rem; margin-bottom: 1rem; }
+  .empty h2 { font-size: 1.2rem; font-weight: 600; color: var(--text); margin-bottom: 0.5rem; }
+  .empty p { font-size: 0.9rem; margin-bottom: 1.5rem; }
+  .btn-shop {
+    display: inline-block; padding: 0.7rem 1.8rem;
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    color: #fff; text-decoration: none; border-radius: 10px;
+    font-size: 0.9rem; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(34,197,94,0.35);
+    transition: transform 0.15s, filter 0.15s;
+  }
+  .btn-shop:hover { transform: translateY(-2px); filter: brightness(1.06); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="{% url 'product_list' %}">🥕 FreshMart</a>
+  <div class="nav-links">
+    <a href="{% url 'product_list' %}">Shop</a>
+    <a href="{% url 'cart_detail' %}">🛒 Cart</a>
+    <a href="{% url 'my_orders' %}">My Orders</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}">{{ user.username }}</a>
+      <a href="{% url 'logout' %}" class="danger">Logout</a>
+    {% else %}
+      <a href="{% url 'login' %}">Login</a>
+      <a href="{% url 'register' %}">Register</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="page">
+  <div class="page-header">
+    <h1>📦 My Orders</h1>
+    {% if orders %}<span class="order-count">{{ orders|length }} order{{ orders|length|pluralize }}</span>{% endif %}
+  </div>
+
+  {% for order in orders %}
+  <div class="order-card">
+    <div class="order-header">
+      <span class="order-id">Order <span>#{{ order.id }}</span></span>
+      <span class="status-badge">🚚 Processing</span>
+    </div>
+    <div class="order-body">
+      <div class="order-field">
+        <div class="label">Total Amount</div>
+        <div class="val green">₹{{ order.total_price }}</div>
+      </div>
+      <div class="order-field">
+        <div class="label">Date Placed</div>
+        <div class="val">{{ order.created_at|date:"d M Y" }}</div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty">
+    <div class="icon">📭</div>
+    <h2>No orders yet</h2>
+    <p>Looks like you haven't placed any orders. Start shopping to see them here.</p>
+    <a href="{% url 'product_list' %}" class="btn-shop">Browse Products →</a>
+  </div>
+  {% endfor %}
+</div>
+
+</body>
+</html>

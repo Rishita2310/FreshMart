@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Payment – FreshMart</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --green: #22c55e; --green-dark: #16a34a; --green-light: #dcfce7;
+    --bg: #f0fdf4; --card: #ffffff; --text: #1e293b;
+    --muted: #64748b; --border: #e2e8f0;
+  }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); min-height: 100vh; }
+
+  nav {
+    background: #fff; border-bottom: 1px solid var(--border);
+    padding: 0 2rem; height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo { font-size: 1.4rem; font-weight: 700; color: var(--green-dark); text-decoration: none; }
+  .nav-links { display: flex; align-items: center; gap: 0.5rem; }
+  .nav-links a {
+    padding: 0.45rem 1rem; border-radius: 8px; text-decoration: none;
+    font-size: 0.9rem; font-weight: 500; color: var(--muted);
+    transition: background 0.2s, color 0.2s;
+  }
+  .nav-links a:hover { background: var(--green-light); color: var(--green-dark); }
+
+  /* STEPS BAR */
+  .steps { display: flex; justify-content: center; gap: 0; padding: 1.5rem 2rem 0; }
+  .step { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+  .step.done .num { background: var(--green); color: #fff; border-color: var(--green); }
+  .step.active .num { background: var(--green-dark); color: #fff; border-color: var(--green-dark); }
+  .step.active { color: var(--green-dark); font-weight: 600; }
+  .num { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; background: #fff; }
+  .step-line { width: 60px; height: 2px; background: var(--border); margin: 0 0.3rem; }
+  .step.done + .step > .step-line,
+  .step-line.done { background: var(--green); }
+
+  .page { max-width: 900px; margin: 1.5rem auto; padding: 0 1.5rem 3rem; }
+  .page-title { font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 1.3rem; }
+
+  .layout { display: flex; gap: 1.5rem; align-items: flex-start; }
+
+  /* PAYMENT METHODS */
+  .methods { flex: 2; display: flex; flex-direction: column; gap: 0; }
+  .methods h3 { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 0.9rem; }
+
+  .method-option {
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: 14px; padding: 1rem 1.2rem; margin-bottom: 0.8rem;
+    cursor: pointer; display: flex; align-items: center; gap: 1rem;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s, box-shadow 0.2s;
+    position: relative;
+  }
+  .method-option:hover { border-color: var(--green); background: #f0fdf4; transform: translateX(4px); box-shadow: 0 4px 16px rgba(34,197,94,0.12); }
+  .method-option.selected { border-color: var(--green); background: var(--green-light); }
+  .method-option.selected::after {
+    content: '✓'; position: absolute; right: 1rem;
+    color: var(--green-dark); font-weight: 700; font-size: 1rem;
+  }
+  .method-icon { font-size: 1.8rem; flex-shrink: 0; }
+  .method-info strong { display: block; font-size: 0.95rem; font-weight: 600; color: var(--text); }
+  .method-info span { font-size: 0.8rem; color: var(--muted); }
+
+  .btn-pay {
+    display: block; margin-top: 0.4rem;
+    background: linear-gradient(135deg, var(--green), var(--green-dark));
+    color: #fff; text-decoration: none; text-align: center;
+    padding: 0.85rem; border-radius: 12px;
+    font-size: 1rem; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(34,197,94,0.38);
+    transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+  }
+  .btn-pay:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(34,197,94,0.48); filter: brightness(1.05); }
+
+  /* SUMMARY */
+  .summary {
+    flex: 1; background: var(--card); border-radius: 16px;
+    padding: 1.5rem; border: 1px solid var(--border);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    position: sticky; top: 80px;
+  }
+  .summary h3 { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+  .sum-item { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 0.35rem 0; color: var(--text); }
+  .sum-item span:last-child { color: var(--muted); }
+  .sum-total { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700; color: var(--text); margin-top: 0.8rem; padding-top: 0.8rem; border-top: 2px solid var(--border); }
+  .sum-total span:last-child { color: var(--green-dark); }
+
+  .secure-badge { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--muted); margin-top: 1rem; justify-content: center; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="{% url 'product_list' %}">🥕 FreshMart</a>
+  <div class="nav-links">
+    <a href="{% url 'product_list' %}">Shop</a>
+    <a href="{% url 'cart_detail' %}">🛒 Cart</a>
+    <a href="{% url 'my_orders' %}">My Orders</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'dashboard' %}">{{ user.username }}</a>
+      <a href="{% url 'logout' %}" class="danger">Logout</a>
+    {% else %}
+      <a href="{% url 'login' %}">Login</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="steps">
+  <div class="step done"><span class="num">✓</span> Cart</div>
+  <div class="step-line"></div>
+  <div class="step active"><span class="num">2</span> Payment</div>
+  <div class="step-line"></div>
+  <div class="step"><span class="num">3</span> Confirm</div>
+</div>
+
+<div class="page">
+  <div class="page-title">💳 Choose Payment Method</div>
+
+  <div class="layout">
+    <div class="methods">
+      <h3>Select how you'd like to pay</h3>
+
+      <div class="method-option selected" onclick="select(this)">
+        <div class="method-icon">💵</div>
+        <div class="method-info">
+          <strong>Cash on Delivery</strong>
+          <span>Pay when your order arrives</span>
+        </div>
+      </div>
+
+      <div class="method-option" onclick="select(this)">
+        <div class="method-icon">📱</div>
+        <div class="method-info">
+          <strong>UPI Payment</strong>
+          <span>Google Pay, PhonePe, Paytm and more</span>
+        </div>
+      </div>
+
+      <div class="method-option" onclick="select(this)">
+        <div class="method-icon">💳</div>
+        <div class="method-info">
+          <strong>Credit / Debit Card</strong>
+          <span>Visa, Mastercard, RuPay accepted</span>
+        </div>
+      </div>
+
+      <a href="{% url 'checkout' %}" class="btn-pay">Place Order →</a>
+
+      <div class="secure-badge">🔒 256-bit SSL secure checkout</div>
+    </div>
+
+    <div class="summary">
+      <h3>Order Summary</h3>
+      {% for item in cart.cart.values %}
+        <div class="sum-item">
+          <span>{{ item.name }}</span>
+          <span>× {{ item.quantity }}</span>
+        </div>
+      {% endfor %}
+      <div class="sum-total">
+        <span>Total</span>
+        <span>₹{{ cart.get_total_price }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function select(el) {
+    document.querySelectorAll('.method-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+</script>
+</body>
+</html>
